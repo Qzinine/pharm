@@ -76,6 +76,7 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
 .khead{display:flex;gap:8px;align-items:baseline}
 .khead .kc{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
 .kans{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55;word-break:break-word}
+.ksent{font-size:14px;line-height:1.55;word-break:break-word}
 .kgroup{font-weight:600;font-size:13px;margin:10px 0 4px;color:#1d4ed8}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:90%}
 #toast.show{opacity:.93}
@@ -709,22 +710,12 @@ function collectKnow(dateKey){
   var src = wrongBook.filter(function(w){ return !dateKey || w.dateKey === dateKey; });
   var map = {};
   src.forEach(function(w){
-    var kps = [];
-    (w.k || []).forEach(function(x){ kps.push(x); });
-    splitReason(w.reason).forEach(function(x){ kps.push(x); });
-    var seen = {};
-    kps.forEach(function(kp){
-      kp = String(kp).trim();
-      if(!kp || seen[kp]) return;
-      seen[kp] = 1;
-      var key = (w.dateKey || '') + '||' + (w.chapter || '') + '||' + kp;
-      if(!map[key]) map[key] = { dateKey: w.dateKey, date: w.date || keyToDisplay(w.dateKey), chapter: w.chapter || '', kp: kp, wrongs: [] };
-      map[key].wrongs.push(w);
-    });
+    var s = String(w.an == null ? '' : w.an).trim();
+    if(!s) return;
+    var key = (w.dateKey || '') + '||' + (w.chapter || '') + '||' + s;
+    if(!map[key]) map[key] = { dateKey: w.dateKey, date: w.date || keyToDisplay(w.dateKey), chapter: w.chapter || '', sent: s };
   });
-  return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
-    return (String(a.dateKey) + String(a.chapter) + a.kp).localeCompare(String(b.dateKey) + String(b.chapter) + b.kp);
-  });
+  return Object.keys(map).map(function(k){ return map[k]; });
 }
 function renderKnow(){
   var sel = $('#knowDate');
@@ -742,43 +733,35 @@ function renderKnow(){
 
   var dateKey = sel.value;
   var items = collectKnow(dateKey);
-  var totalW = 0;
-  items.forEach(function(it){ totalW += it.wrongs.length; });
+  var wcnt = wrongBook.filter(function(w){ return !dateKey || w.dateKey === dateKey; }).length;
   $('#knowStat').textContent = items.length
-    ? ('共 ' + items.length + ' 个知识点（来自 ' + (function(){ var s = {}; items.forEach(function(it){ it.wrongs.forEach(function(w){ s[w.id] = 1; }); }); return Object.keys(s).length; })() + ' 道错题）')
+    ? ('共 ' + items.length + ' 条解析可勾选（来自 ' + wcnt + ' 道错题）')
     : '';
 
   var box = $('#knowList');
   if(!items.length){
-    box.innerHTML = '<div class="empty">该日期（或全部日期）还没有错题，暂无知识点可整理。<br>答错后会自动记录，也可以手动填写错因。</div>';
+    box.innerHTML = '<div class="empty">该日期（或全部日期）还没有错题，暂无解析可整理。<br>答错后会自动记录。</div>';
     return;
   }
   var html = '', lastGroup = '';
   items.forEach(function(it){
-    var g = it.dateKey + '||' + it.chapter;
+    var g = (it.dateKey || '') + '||' + (it.chapter || '');
     if(g !== lastGroup){
       html += '<div class="kgroup">' + esc(it.date || keyToDisplay(it.dateKey)) + '　' + esc(it.chapter || '未分章') + '</div>';
       lastGroup = g;
     }
-    var anSeen = {}, anList = [];
-    it.wrongs.forEach(function(w){
-      var a = String(w.an || '').trim();
-      if(a && !anSeen[a]){ anSeen[a] = 1; anList.push(a); }
-    });
-    html += '<div class="krow"><input type="checkbox" class="kpcb" data-key="' + esc(g + '||' + it.kp) + '" checked>' +
-            '<div class="kbody"><div class="khead"><span>' + esc(it.kp) + '</span><span class="kc">' + it.wrongs.length + ' 题</span></div>' +
-            (anList.length ? '<div class="kans">' + anList.map(esc).join('<br>') + '</div>' : '') +
-            '</div></div>';
+    html += '<div class="krow"><input type="checkbox" class="kpcb" data-key="' + esc(g + '||' + it.sent) + '" checked>' +
+            '<div class="kbody"><div class="khead"><span>' + esc(it.sent) + '</span></div></div></div>';
   });
   box.innerHTML = html;
 }
 function exportWord(){
   var boxes = $$('.kpcb');
   var checked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.getAttribute('data-key'); });
-  if(!checked.length){ toast('请先勾选要导出的知识点'); return; }
+  if(!checked.length){ toast('请先勾选要导出的解析'); return; }
   var dateKey = $('#knowDate').value;
   var items = collectKnow(dateKey).filter(function(it){
-    return checked.indexOf((it.dateKey || '') + '||' + (it.chapter || '') + '||' + it.kp) >= 0;
+    return checked.indexOf((it.dateKey || '') + '||' + (it.chapter || '') + '||' + it.sent) >= 0;
   });
   if(!items.length){ toast('没有可导出的内容'); return; }
   var byDate = {};
@@ -797,19 +780,24 @@ function exportWord(){
       var n = 0;
       byDate[dk][ch].forEach(function(it){
         n++;
-        var seenA = {}, ansList = [];
-        it.wrongs.forEach(function(w){
-          var a = String(w.an || '').trim();
-          if(a && !seenA[a]){ seenA[a] = 1; ansList.push(a); }
-        });
-        body += '<p><b>' + n + '. 【' + esc(it.kp) + '】</b>' + (ansList.length ? '　' + esc(ansList.join('；')) : '') + '</p>';
+        body += '<p><b>' + n + '. </b>' + esc(it.sent) + '</p>';
       });
     });
   });
+  var fontRule = 'font-family:\'Times New Roman\',宋体;font-size:10.5pt;line-height:150%;mso-fareast-font-family:宋体;mso-ascii-font-family:\'Times New Roman\';mso-hansi-font-family:\'Times New Roman\';mso-bidi-font-family:\'Times New Roman\';';
   var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
     '<head><meta charset="utf-8"><title>易错知识点整理</title>' +
-    '<style>body{font-family:"Microsoft YaHei",sans-serif;font-size:11pt;line-height:1.6}' +
-    'h1{font-size:15pt}h2{font-size:13pt}h3{font-size:12pt}p{margin:6px 0}</style></head><body>' + body + '</body></html>';
+    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+    '<style>' +
+    '@page WordSection1{size:21.0cm 29.7cm;margin:1.27cm 1.27cm 1.27cm 1.27cm;mso-header-margin:1.27cm;mso-footer-margin:1.0cm;mso-footer:f1;}' +
+    'div.WordSection1{page:WordSection1;}' +
+    'body{' + fontRule + '}' +
+    'p,h1,h2{' + fontRule + 'margin:0 0 2pt 0;}' +
+    'h1,h2{font-weight:bold;}' +
+    '</style></head><body>' +
+    '<div class=WordSection1>' + body + '</div>' +
+    '<div style=\'mso-element:footer\' id=f1><p style=\'text-align:center;\'>第 <span style=\'mso-field-code:PAGE\'>1</span> 页 / 共 <span style=\'mso-field-code:NUMPAGES\'>1</span> 页</p></div>' +
+    '</body></html>';
   var fname = (dateKey ? keyToDisplay(dateKey) : '全部日期') + '客观题易错知识点整理.doc';
   download(fname, '\ufeff' + doc, 'application/msword');
 }
