@@ -755,6 +755,19 @@ function renderKnow(){
   });
   box.innerHTML = html;
 }
+function rtfEsc(s){
+  s = String(s == null ? '' : s);
+  var out = '', buf = '';
+  function flush(){ if(buf){ out += '{\\f1 ' + buf + '}'; buf = ''; } }
+  for(var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i);
+    if(c === 92 || c === 123 || c === 125){ flush(); out += '\\' + s.charAt(i); }
+    else if(c > 127){ flush(); var n = c > 32767 ? c - 65536 : c; out += '\\u' + n + '?'; }
+    else { buf += s.charAt(i); }
+  }
+  flush();
+  return out;
+}
 function exportWord(){
   var boxes = $$('.kpcb');
   var checked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.getAttribute('data-key'); });
@@ -772,34 +785,28 @@ function exportWord(){
     if(!byDate[dk][ch]) byDate[dk][ch] = [];
     byDate[dk][ch].push(it);
   });
-  var body = '';
+  var P = '\\pard\\plain\\s0\\sl360\\slmult1\\fs21\\f0 ';
+  var parts = [];
   Object.keys(byDate).sort().forEach(function(dk){
-    body += '<h1>' + esc(keyToDisplay(dk) || '全部日期') + '　客观题易错知识点整理</h1>';
+    parts.push(P + '\\qc\\b ' + rtfEsc((keyToDisplay(dk) || '全部日期') + '　客观题易错知识点整理') + '\\par');
     Object.keys(byDate[dk]).sort().forEach(function(ch){
-      body += '<h2>' + esc(ch) + '</h2>';
+      parts.push(P + '\\ql\\b ' + rtfEsc(ch) + '\\par');
       var n = 0;
       byDate[dk][ch].forEach(function(it){
         n++;
-        body += '<p><b>' + n + '. </b>' + esc(it.sent) + '</p>';
+        parts.push(P + '\\ql\\b0 ' + rtfEsc(n + '. ' + it.sent) + '\\par');
       });
     });
   });
-  var fontRule = 'font-family:\'Times New Roman\',宋体;font-size:10.5pt;line-height:150%;mso-fareast-font-family:宋体;mso-ascii-font-family:\'Times New Roman\';mso-hansi-font-family:\'Times New Roman\';mso-bidi-font-family:\'Times New Roman\';';
-  var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
-    '<head><meta charset="utf-8"><title>易错知识点整理</title>' +
-    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
-    '<style>' +
-    '@page WordSection1{size:21.0cm 29.7cm;margin:1.27cm 1.27cm 1.27cm 1.27cm;mso-header-margin:1.27cm;mso-footer-margin:1.0cm;mso-footer:f1;}' +
-    'div.WordSection1{page:WordSection1;}' +
-    'body{' + fontRule + '}' +
-    'p,h1,h2{' + fontRule + 'margin:0 0 2pt 0;}' +
-    'h1,h2{font-weight:bold;}' +
-    '</style></head><body>' +
-    '<div class=WordSection1>' + body + '</div>' +
-    '<div style=\'mso-element:footer\' id=f1><p style=\'text-align:center;\'>第 <span style=\'mso-field-code:PAGE\'>1</span> 页 / 共 <span style=\'mso-field-code:NUMPAGES\'>1</span> 页</p></div>' +
-    '</body></html>';
+  var footer = '{\\footer\\pard\\qc\\sl360\\slmult1\\fs21\\f0 ' + rtfEsc('第 ') +
+    '{\\field{\\*\\fldinst PAGE}{\\fldrslt 1}}' + rtfEsc(' 页 / 共 ') +
+    '{\\field{\\*\\fldinst NUMPAGES}{\\fldrslt 1}}' + rtfEsc(' 页') + '\\par}';
+  var rtf = '{\\rtf1\\ansi\\ansicpg936\\deff0\\deflang2052\\deflangfe2052' +
+    '{\\fonttbl{\\f0\\froman\\fcharset134 SimSun;}{\\f1\\froman\\fcharset0 Times New Roman;}}' +
+    '\\sectd\\paperw11906\\paperh16838\\margl720\\margr720\\margt720\\margb720\\headery720\\footery720' +
+    parts.join('') + footer + '}';
   var fname = (dateKey ? keyToDisplay(dateKey) : '全部日期') + '客观题易错知识点整理.doc';
-  download(fname, '\ufeff' + doc, 'application/msword');
+  download(fname, rtf, 'application/msword');
 }
 
 /* ================= 头部 / 管理 ================= */
