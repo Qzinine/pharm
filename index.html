@@ -41,6 +41,11 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
 .qmeta{font-size:12px;color:var(--muted);margin-bottom:4px}
 .qtype{display:inline-block;font-size:12px;background:#eef3ff;color:#1d4ed8;border-radius:999px;padding:1px 10px;margin-bottom:6px}
 .qtext{font-size:16px;font-weight:600;margin:6px 0 10px;word-break:break-word}
+.qgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:280px;overflow:auto}
+.qnum{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid #d8dde8;background:#fff;color:#6b7280;cursor:pointer;flex:0 0 auto;font-family:inherit}
+.qnum.ok{background:var(--green);border-color:var(--green);color:#fff}
+.qnum.bad{background:var(--red);border-color:var(--red);color:#fff}
+.qnum.cur{outline:3px solid var(--blue);outline-offset:2px}
 .opt{display:block;width:100%;text-align:left;padding:10px 12px;margin:7px 0;border:1px solid #d8dde8;border-radius:10px;background:#fff;font-size:15px;line-height:1.5;cursor:pointer;font-family:inherit;word-break:break-word}
 .opt:hover{background:#f5f8ff}
 .opt.sel{border-color:var(--blue);background:#eff4ff}
@@ -118,6 +123,13 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
         <button id="btnApply" class="btn">应用筛选</button>
       </div>
       <div id="quizStat" class="stat"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <button id="btnList" class="btn">📋 题目列表（红绿）</button>
+        <span class="msg">绿=做对　红=做错　灰=未做；点题号直达该题</span>
+      </div>
+      <div id="qlist" class="qgrid hide"></div>
     </div>
     <div class="card hide" id="qCard">
       <div class="qmeta" id="qMeta"></div>
@@ -231,9 +243,10 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
 'use strict';
 
 /* ================= storage ================= */
-var K = { bank:'pharmq_bank_v1', wrong:'pharmq_wrong_v1', ans:'pharmq_ans_v1', reasons:'pharmq_reasons_v1', meta:'pharmq_meta_v1', sync:'pharmq_sync_v1' };
+var K = { bank:'pharmq_bank_v1', wrong:'pharmq_wrong_v1', ans:'pharmq_ans_v1', reasons:'pharmq_reasons_v1', meta:'pharmq_meta_v1', sync:'pharmq_sync_v1', pos:'pharmq_pos_v1' };
+var pos = load(K.pos, { lastId: '' });
 function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
-function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert('localStorage 保存失败：' + (e && e.message)); } if(k !== K.sync) schedulePush(); }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert('localStorage 保存失败：' + (e && e.message)); } if(k !== K.sync && k !== K.pos) schedulePush(); }
 var schedulePush = function(){};
 
 var bank = load(K.bank, []);
@@ -404,6 +417,42 @@ function setModeUI(){
   $('#modeAll').classList.toggle('on', quiz.mode === 'all');
   $('#modeWrong').classList.toggle('on', quiz.mode === 'wrong');
 }
+function pickResumeIndex(list){
+  if(!list.length) return 0;
+  if(pos && pos.lastId){
+    for(var i = 0; i < list.length; i++){ if(list[i].id === pos.lastId) return i; }
+  }
+  var best = -1, bestAt = 0;
+  for(var j = 0; j < list.length; j++){
+    var r = ansMap[list[j].id];
+    if(r && (r.at || 0) > bestAt){ bestAt = r.at || 0; best = j; }
+  }
+  if(best >= 0) return best;
+  for(var k = 0; k < list.length; k++){ if(!ansMap[list[k].id]) return k; }
+  return 0;
+}
+function renderQL(){
+  var el = $('#qlist');
+  if(!el || el.classList.contains('hide')) return;
+  var list = quiz.list;
+  if(!list.length){ el.innerHTML = ''; return; }
+  var html = '';
+  list.forEach(function(q, i){
+    var r = ansMap[q.id];
+    var cls = 'qnum' + (r ? (r.ok ? ' ok' : ' bad') : '') + (i === quiz.idx ? ' cur' : '');
+    html += '<button type="button" class="' + cls + '" data-i="' + i + '">' + (i + 1) + '</button>';
+  });
+  el.innerHTML = html;
+  Array.prototype.slice.call(el.querySelectorAll('.qnum')).forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-i'), 10) || 0;
+      quiz.idx = i;
+      renderQuestion();
+      var c = $('#qCard');
+      if(c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
 function buildAndRender(){
   var base;
   if(quiz.mode === 'wrong'){ base = wrongBook.filter(function(w){ return !w.fixed; }); }
@@ -416,7 +465,7 @@ function buildAndRender(){
     return true;
   });
   quiz.list = list;
-  quiz.idx = 0;
+  quiz.idx = pickResumeIndex(list);
   renderQuiz();
 }
 function updateStatLine(){
@@ -438,11 +487,13 @@ function renderQuiz(){
   if(!list.length){
     $('#qCard').classList.add('hide');
     $('#qEmpty').classList.remove('hide');
+    renderQL();
     return;
   }
   $('#qEmpty').classList.add('hide');
   $('#qCard').classList.remove('hide');
   renderQuestion();
+  renderQL();
 }
 function renderQuestion(){
   var q = quiz.list[quiz.idx];
@@ -487,6 +538,9 @@ function paintQuestion(q, state){
 
   $('#btnPrev').disabled = quiz.idx <= 0;
   $('#btnNext').disabled = quiz.idx >= quiz.list.length - 1;
+  pos.lastId = q.id;
+  save(K.pos, pos);
+  renderQL();
 }
 function renderResult(q, state){
   var box = $('#qResult');
@@ -861,6 +915,15 @@ function bindEvents(){
     buildAndRender();
   });
   $('#btnApply').addEventListener('click', function(){ buildAndRender(); });
+  $('#btnList').addEventListener('click', function(){
+    var el = $('#qlist');
+    var nowHidden = el.classList.toggle('hide');
+    if(!nowHidden){
+      renderQL();
+      var c = $('#qCard');
+      if(c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 
   /* multi submit */
   $('#btnSubmitMulti').addEventListener('click', function(){
