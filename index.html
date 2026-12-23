@@ -177,7 +177,34 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
         <input id="fileFullImport" type="file" accept=".json,application/json" class="hide">
       </div>
       <div class="stat">电脑上点“全量导出”，把生成的JSON传到手机/iPad，打开网页后点“全量导入·合并”即可带走题目与全部做题记录。合并＝不删本机已有数据、同一题按时间取新；覆盖＝完全用备份替换本机题库/错题/错因/记录。</div>
+      <div style="margin-top:8px">
+        <textarea id="fullPaste" rows="3" placeholder="文件导入失败时的备用方案：把全量备份JSON的文本（用记事本打开那个 .json，全选复制）粘贴到这里"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button id="btnFullPasteMerge" class="btn">粘贴导入·合并</button>
+          <span class="msg" id="fullPasteMsg"></span>
+        </div>
+      </div>
       <div class="stat" id="manageStat"></div>
+    </div>
+    <div class="card">
+      <h2>☁ 云同步（自动同步：用你的 GitHub 仓库当云端）</h2>
+      <div class="row">
+        <label class="fld"><span>用户名 (owner)</span><input id="syncOwner" type="text" placeholder="Qzinine"></label>
+        <label class="fld"><span>仓库 (repo)</span><input id="syncRepo" type="text" placeholder="pharm"></label>
+        <label class="fld"><span>分支 (branch)</span><input id="syncBranch" type="text" placeholder="main"></label>
+        <label class="fld"><span>数据文件名</span><input id="syncFile" type="text" placeholder="pharm-data.json"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="fld" style="flex:2 1 280px"><span>Token（写入云端才需要；仅拉取可留空）</span><input id="syncToken" type="text" placeholder="github_pat_... 或 ghp_..."></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnSyncSave" class="btn">保存设置</button>
+        <button id="btnSyncPull" class="btn">立即拉取云端</button>
+        <button id="btnSyncPush" class="btn primary">立即同步到云端</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input id="syncAuto" type="checkbox" checked> 自动同步（打开页面自动拉取、答题后自动推送）</label>
+      </div>
+      <div class="stat" id="syncStatus">未配置云端。填好仓库信息后点“保存设置”；只拉取不需要 Token，推送需要 Token。</div>
+      <div class="stat">数据文件在公开仓库里是可读的（题库内容不敏感）；Token 只存在本机浏览器，仅用于访问 api.github.com。多设备同时改，会在推送前先合并云端数据，按时间取新。</div>
     </div>
     <div class="card">
       <h2>🗂 题库备份 / 恢复（仅题目）</h2>
@@ -204,15 +231,18 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
 'use strict';
 
 /* ================= storage ================= */
-var K = { bank:'pharmq_bank_v1', wrong:'pharmq_wrong_v1', ans:'pharmq_ans_v1', reasons:'pharmq_reasons_v1', meta:'pharmq_meta_v1' };
+var K = { bank:'pharmq_bank_v1', wrong:'pharmq_wrong_v1', ans:'pharmq_ans_v1', reasons:'pharmq_reasons_v1', meta:'pharmq_meta_v1', sync:'pharmq_sync_v1' };
 function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
-function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert('localStorage 保存失败：' + (e && e.message)); } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert('localStorage 保存失败：' + (e && e.message)); } if(k !== K.sync) schedulePush(); }
+var schedulePush = function(){};
 
 var bank = load(K.bank, []);
 var wrongBook = load(K.wrong, []);
 var ansMap = load(K.ans, {});
 var reasons = load(K.reasons, {});
 var meta = load(K.meta, { lastDate: '' });
+var sync = load(K.sync, null);
+var syncBusy = false;
 
 /* ================= utils ================= */
 function $(s){ return document.querySelector(s); }
@@ -938,24 +968,169 @@ function bindEvents(){
     download('药理刷题全量备份_' + todayKey() + '.json', JSON.stringify(collectFull(), null, 2), 'application/json');
     toast('全量备份已导出：' + bank.length + ' 题 / ' + wrongBook.length + ' 错题 / ' + Object.keys(ansMap).length + ' 条记录');
   });
+  function parseFullText(text){
+    var s = String(text == null ? '' : text).replace(/^\uFEFF/, '').trim();
+    s = s.replace(/^\s*```[A-Za-z]*\s*/, '').replace(/```\s*$/, '').trim();
+    var i = s.indexOf('{'), j = s.lastIndexOf('}');
+    if(i >= 0 && j > i) s = s.slice(i, j + 1);
+    return JSON.parse(s);
+  }
+  function importFullText(text, mode){
+    var obj = parseFullText(text);
+    if(!obj || !Array.isArray(obj.bank)){
+      alert('这不是“全量备份”内容（没有 bank 数组）。若只是当天题目JSON，请用顶部“追加今日题目”或“题库备份/恢复（仅题目）”里的“导入JSON文件”。');
+      return false;
+    }
+    applyFull(obj, mode);
+    toast(mode === 'replace' ? '已用备份覆盖本机数据' : '已合并备份到本机');
+    return true;
+  }
   $('#btnFullMerge').addEventListener('click', function(){ pendingImportMode = 'merge'; $('#fileFullImport').click(); });
   $('#btnFullReplace').addEventListener('click', function(){ pendingImportMode = 'replace'; $('#fileFullImport').click(); });
   $('#fileFullImport').addEventListener('change', function(){
     var f = this.files && this.files[0]; if(!f) return;
     var input = this, mode = pendingImportMode;
     readFileText(f, function(text){
-      try{
-        var obj = JSON.parse(String(text).replace(/^\s*```[A-Za-z]*\s*/, '').replace(/```\s*$/, '').trim());
-        if(obj && Array.isArray(obj.bank)){
-          applyFull(obj, mode);
-          toast(mode === 'replace' ? '已用备份覆盖本机数据' : '已合并备份到本机');
-        } else {
-          alert('这不是“全量备份”文件（没有 bank 数组）。若只是题目JSON，请用上面的“导入JSON文件”。');
-        }
-      }catch(e){ alert('导入失败：' + (e.message || e)); }
+      if(!String(text || '').trim()){
+        alert('读到的文件内容为空（iCloud 里的文件可能还没下载到本机）。请先在“文件”App里点开这个 JSON 确认已下载，或直接用下面的“粘贴导入·合并”。');
+        input.value = ''; return;
+      }
+      try{ importFullText(text, mode); }
+      catch(e){ alert('导入失败：' + (e.message || e) + '（可能是文件没下载完整、选错文件，或不是本工具导出的全量备份）'); }
       input.value = '';
     });
   });
+  $('#btnFullPasteMerge').addEventListener('click', function(){
+    var msg = $('#fullPasteMsg');
+    msg.textContent = '';
+    try{
+      if(importFullText($('#fullPaste').value, 'merge')){ msg.textContent = '已合并导入'; msg.className = 'msg ok'; }
+    }catch(e){ alert('粘贴内容解析失败：' + (e.message || e)); }
+  });
+
+  /* ===== 云同步：用 GitHub 仓库当云端，自动拉取/推送 ===== */
+  var pushTimer = null;
+  function syncDefaults(){ return { owner:'Qzinine', repo:'pharm', branch:'main', file:'pharm-data.json', token:'', auto:true }; }
+  function getSync(){
+    var d = syncDefaults();
+    if(sync){ for(var k in sync){ if(sync[k] !== undefined && sync[k] !== null) d[k] = sync[k]; } }
+    return d;
+  }
+  function syncRawUrl(s){
+    return 'https://raw.githubusercontent.com/' + encodeURIComponent(s.owner) + '/' + encodeURIComponent(s.repo) +
+           '/' + encodeURIComponent(s.branch) + '/' + s.file.split('/').map(encodeURIComponent).join('/');
+  }
+  function syncApiUrl(s){
+    return 'https://api.github.com/repos/' + encodeURIComponent(s.owner) + '/' + encodeURIComponent(s.repo) +
+           '/contents/' + s.file.split('/').map(encodeURIComponent).join('/');
+  }
+  function b64enc(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for(var i = 0; i < bytes.length; i += 0x8000){ bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); }
+    return btoa(bin);
+  }
+  function b64dec(b64){
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function setSyncStatus(t){ var el = $('#syncStatus'); if(el) el.textContent = t; }
+  function syncInitUI(){
+    var s = getSync();
+    $('#syncOwner').value = s.owner; $('#syncRepo').value = s.repo; $('#syncBranch').value = s.branch;
+    $('#syncFile').value = s.file; $('#syncToken').value = s.token; $('#syncAuto').checked = !!s.auto;
+  }
+  $('#btnSyncSave').addEventListener('click', function(){
+    sync = {
+      owner: $('#syncOwner').value.trim() || 'Qzinine',
+      repo: $('#syncRepo').value.trim() || 'pharm',
+      branch: $('#syncBranch').value.trim() || 'main',
+      file: $('#syncFile').value.trim() || 'pharm-data.json',
+      token: $('#syncToken').value.trim(),
+      auto: $('#syncAuto').checked
+    };
+    save(K.sync, sync);
+    setSyncStatus('设置已保存：' + sync.owner + '/' + sync.repo + '@' + sync.branch + ' · ' + sync.file + (sync.token ? '（可读取+写入）' : '（仅可读取）'));
+    toast('云同步设置已保存');
+  });
+  $('#syncAuto').addEventListener('change', function(){
+    var s = getSync(); s.auto = this.checked; sync = s; save(K.sync, sync);
+  });
+  function pullCloud(manual){
+    var s = getSync();
+    if(syncBusy) return Promise.resolve();
+    syncBusy = true;
+    setSyncStatus('正在拉取云端…');
+    return fetch(syncRawUrl(s) + '?t=' + Date.now(), { cache:'no-store' })
+      .then(function(r){
+        if(r.status === 404) return null;
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(obj){
+        if(obj && Array.isArray(obj.bank)){
+          applyFull(obj, 'merge');
+          setSyncStatus('已拉取云端数据（' + obj.bank.length + ' 题）' + new Date().toLocaleTimeString());
+          if(manual) toast('已拉取云端数据');
+        } else {
+          setSyncStatus('云端还没有数据（先在电脑上点“立即同步到云端”）');
+          if(manual) toast('云端还没有数据');
+        }
+      })
+      .catch(function(e){ setSyncStatus('拉取失败：' + (e.message || e)); if(manual) toast('拉取失败：' + (e.message || e)); })
+      .then(function(){ syncBusy = false; schedulePush(); });
+  }
+  function pushCloud(manual){
+    var s = getSync();
+    if(!s.token){
+      if(manual) toast('没填 Token，无法写入云端（只读可用）');
+      return Promise.resolve();
+    }
+    if(syncBusy) return Promise.resolve();
+    syncBusy = true;
+    setSyncStatus('正在推送到云端…');
+    var headers = { 'Authorization': 'Bearer ' + s.token, 'Accept': 'application/vnd.github+json' };
+    var remoteSha = null;
+    return fetch(syncApiUrl(s) + '?ref=' + encodeURIComponent(s.branch), { headers: headers, cache: 'no-store' })
+      .then(function(r){
+        if(r.status === 404) return null;
+        if(r.status === 401 || r.status === 403) throw new Error('Token 无效或无权限（检查 Contents 读写权限）');
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(meta){
+        if(meta && meta.sha){
+          remoteSha = meta.sha;
+          if(meta.content){
+            try{
+              var robj = JSON.parse(b64dec(meta.content));
+              if(robj && Array.isArray(robj.bank)) applyFull(robj, 'merge');
+            }catch(e){}
+          }
+        }
+        var payload = { message: 'sync ' + new Date().toISOString(), content: b64enc(JSON.stringify(collectFull())), branch: s.branch };
+        if(remoteSha) payload.sha = remoteSha;
+        return fetch(syncApiUrl(s), { method:'PUT', headers: headers, body: JSON.stringify(payload) });
+      })
+      .then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        setSyncStatus('已同步到云端 ' + new Date().toLocaleTimeString() + '（' + bank.length + ' 题）');
+        if(manual) toast('已同步到云端');
+      })
+      .catch(function(e){ setSyncStatus('推送失败：' + (e.message || e)); if(manual) toast('推送失败：' + (e.message || e)); })
+      .then(function(){ syncBusy = false; });
+  }
+  $('#btnSyncPull').addEventListener('click', function(){ pullCloud(true); });
+  $('#btnSyncPush').addEventListener('click', function(){ pushCloud(true); });
+  schedulePush = function(){
+    var s = getSync();
+    if(!s.token || !s.auto || syncBusy) return;
+    if(pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(function(){ pushCloud(false); }, 6000);
+  };
+  syncInitUI();
+  setTimeout(function(){ if(getSync().auto) pullCloud(false); }, 300);
 
   $('#btnClearBank').addEventListener('click', function(){
     if(!confirm('确定清空题库吗？此操作不可恢复（建议先导出题库备份JSON）。')) return;
