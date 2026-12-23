@@ -794,18 +794,15 @@ function exportWord(){
     body += '<h1>' + esc(keyToDisplay(dk) || '全部日期') + '　客观题易错知识点整理</h1>';
     Object.keys(byDate[dk]).sort().forEach(function(ch){
       body += '<h2>' + esc(ch) + '</h2>';
+      var n = 0;
       byDate[dk][ch].forEach(function(it){
-        body += '<h3>【' + esc(it.kp) + '】</h3>';
-        var seenA = {};
+        n++;
+        var seenA = {}, ansList = [];
         it.wrongs.forEach(function(w){
           var a = String(w.an || '').trim();
-          if(a && !seenA[a]){ seenA[a] = 1; body += '<p>' + esc(a) + '</p>'; }
+          if(a && !seenA[a]){ seenA[a] = 1; ansList.push(a); }
         });
-        var seenR = {};
-        it.wrongs.forEach(function(w){
-          var r = String(w.reason || reasons[w.id] || '').trim();
-          if(r && !seenR[r]){ seenR[r] = 1; body += '<p><b>错因备注：</b>' + esc(r) + '</p>'; }
-        });
+        body += '<p><b>' + n + '. 【' + esc(it.kp) + '】</b>' + (ansList.length ? '　' + esc(ansList.join('；')) : '') + '</p>';
       });
     });
   });
