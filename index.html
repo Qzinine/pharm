@@ -70,9 +70,12 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);bo
 .badge.ok{color:#15803d;border-color:#86efac;background:#ecfdf5}
 .wbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .klist{max-height:460px;overflow:auto}
-.krow{display:flex;gap:8px;align-items:flex-start;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
-.krow input{margin-top:4px}
-.krow .kc{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.krow{display:flex;gap:8px;align-items:flex-start;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.krow input{margin-top:3px}
+.kbody{flex:1;min-width:0}
+.khead{display:flex;gap:8px;align-items:baseline}
+.khead .kc{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.kans{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55;word-break:break-word}
 .kgroup{font-weight:600;font-size:13px;margin:10px 0 4px;color:#1d4ed8}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:90%}
 #toast.show{opacity:.93}
@@ -757,8 +760,15 @@ function renderKnow(){
       html += '<div class="kgroup">' + esc(it.date || keyToDisplay(it.dateKey)) + '　' + esc(it.chapter || '未分章') + '</div>';
       lastGroup = g;
     }
-    html += '<label class="krow"><input type="checkbox" class="kpcb" data-key="' + esc(g + '||' + it.kp) + '" checked>' +
-            '<span>' + esc(it.kp) + '</span><span class="kc">' + it.wrongs.length + ' 题</span></label>';
+    var anSeen = {}, anList = [];
+    it.wrongs.forEach(function(w){
+      var a = String(w.an || '').trim();
+      if(a && !anSeen[a]){ anSeen[a] = 1; anList.push(a); }
+    });
+    html += '<div class="krow"><input type="checkbox" class="kpcb" data-key="' + esc(g + '||' + it.kp) + '" checked>' +
+            '<div class="kbody"><div class="khead"><span>' + esc(it.kp) + '</span><span class="kc">' + it.wrongs.length + ' 题</span></div>' +
+            (anList.length ? '<div class="kans">' + anList.map(esc).join('<br>') + '</div>' : '') +
+            '</div></div>';
   });
   box.innerHTML = html;
 }
@@ -786,11 +796,15 @@ function exportWord(){
       body += '<h2>' + esc(ch) + '</h2>';
       byDate[dk][ch].forEach(function(it){
         body += '<h3>【' + esc(it.kp) + '】</h3>';
+        var seenA = {};
         it.wrongs.forEach(function(w){
-          body += '<p><b>题干：</b>' + esc(w.q) + '<br>' +
-                  '<b>我的答案：</b>' + esc(ansText(w.t, w.myAns)) + '　<b>正确答案：</b>' + esc(ansText(w.t, w.a)) + '<br>' +
-                  '<b>解析：</b>' + esc(w.an || '') + '<br>' +
-                  '<b>错因备注：</b>' + esc(w.reason || reasons[w.id] || '（未填写）') + '</p>';
+          var a = String(w.an || '').trim();
+          if(a && !seenA[a]){ seenA[a] = 1; body += '<p>' + esc(a) + '</p>'; }
+        });
+        var seenR = {};
+        it.wrongs.forEach(function(w){
+          var r = String(w.reason || reasons[w.id] || '').trim();
+          if(r && !seenR[r]){ seenR[r] = 1; body += '<p><b>错因备注：</b>' + esc(r) + '</p>'; }
         });
       });
     });
