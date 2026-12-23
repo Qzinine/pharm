@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>药理学 · 每日客观题刷题工具</title>
+<style>
+:root{--blue:#2563eb;--blue-d:#1d4ed8;--green:#16a34a;--red:#dc2626;--bg:#f4f6fb;--card:#fff;--line:#e6e9f0;--txt:#1f2937;--muted:#6b7280}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.62}
+header{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;padding:14px 16px}
+header h1{margin:0 0 4px;font-size:18px;letter-spacing:.5px}
+header .sub{font-size:12px;opacity:.9}
+#bankInfo{font-size:12px;margin-top:6px;opacity:.95}
+main{max-width:920px;margin:0 auto;padding:12px 12px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;min-width:120px}
+.fld span{font-size:12px;color:var(--muted)}
+input[type=text],select,textarea{width:100%;padding:9px 10px;border:1px solid #d8dde8;border-radius:10px;font-size:14px;background:#fff;color:var(--txt);font-family:inherit}
+textarea{resize:vertical;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.5}
+textarea:focus,input:focus,select:focus{outline:2px solid rgba(37,99,235,.35);border-color:var(--blue)}
+.btn{border:1px solid #d8dde8;background:#fff;color:var(--txt);border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#f5f7ff;border-color:#c6d2f2}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d)}
+.btn.good{background:#ecfdf5;border-color:#16a34a;color:#15803d}
+.btn.danger{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
+.btn.on{background:#e8efff;border-color:#a9c1f7;color:#1d4ed8;font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.msg{font-size:12px;color:var(--muted);padding-left:4px}
+.msg.ok{color:var(--green)} .msg.err{color:var(--red)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{flex:1 1 auto;min-width:96px;padding:9px 10px;border:1px solid #d8dde8;background:#fff;border-radius:10px;cursor:pointer;font-size:14px;font-family:inherit}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.hide{display:none !important}
+.stat{font-size:13px;color:var(--muted);margin-top:8px}
+.stat b{color:var(--txt)}
+.qmeta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.qtype{display:inline-block;font-size:12px;background:#eef3ff;color:#1d4ed8;border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.qtext{font-size:16px;font-weight:600;margin:6px 0 10px;word-break:break-word}
+.opt{display:block;width:100%;text-align:left;padding:10px 12px;margin:7px 0;border:1px solid #d8dde8;border-radius:10px;background:#fff;font-size:15px;line-height:1.5;cursor:pointer;font-family:inherit;word-break:break-word}
+.opt:hover{background:#f5f8ff}
+.opt.sel{border-color:var(--blue);background:#eff4ff}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green);background:#ecfdf5}
+.opt.wrong{border-color:var(--red);background:#fef2f2}
+.result{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.res{font-weight:700;margin-bottom:6px}
+.res.ok{color:var(--green)} .res.bad{color:var(--red)}
+.resline{font-size:14px;margin:4px 0;word-break:break-word}
+.reasonbox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.reasonbox label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.navq{display:flex;gap:8px;margin-top:12px}
+.navq .btn{flex:1}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:18px}
+.witem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.witem.fixed{opacity:.72;background:#fafbfc}
+.wmeta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.wq{font-weight:600;margin-bottom:4px;word-break:break-word}
+.wline{font-size:13px;margin:2px 0;word-break:break-word}
+.badge{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:#15803d;border-color:#86efac;background:#ecfdf5}
+.wbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.klist{max-height:460px;overflow:auto}
+.krow{display:flex;gap:8px;align-items:flex-start;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.krow input{margin-top:4px}
+.krow .kc{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.kgroup{font-weight:600;font-size:13px;margin:10px 0 4px;color:#1d4ed8}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:90%}
+#toast.show{opacity:.93}
+</style>
+</head>
+<body>
+<header>
+  <h1>药理学 · 每日客观题刷题工具</h1>
+  <div class="sub">单文件离线工具 · 题库 / 错题本 / 错因 / 进度保存在本机浏览器 localStorage</div>
+  <div id="bankInfo"></div>
+</header>
+<main>
+  <section class="card" id="appendCard">
+    <h2>📥 追加今日题目</h2>
+    <div class="row">
+      <label class="fld"><span>日期（如 12.23 或 2026-12-23）</span><input id="inDate" type="text" placeholder="12.23"></label>
+      <label class="fld"><span>章节</span><input id="inChapter" type="text" placeholder="如 第四章~第六章 传出神经/胆碱能/肾上腺素"></label>
+    </div>
+    <div style="margin-top:8px">
+      <textarea id="inJson" rows="6" placeholder="粘贴紧凑JSON题目数组（允许带```json代码块和前后空白）"></textarea>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnAppend" class="btn primary">追加并保存</button>
+      <button id="btnImportTop" class="btn">导入JSON文件</button>
+      <input id="fileImportTop" type="file" accept=".json,application/json" class="hide">
+      <span id="appendMsg" class="msg"></span>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="quiz">刷题</button>
+    <button class="tab" data-tab="wrong">错题本</button>
+    <button class="tab" data-tab="know">易错知识点</button>
+    <button class="tab" data-tab="manage">题库管理</button>
+  </nav>
+
+  <section id="pane-quiz">
+    <div class="card">
+      <div class="row">
+        <button id="modeToday" class="btn on">只刷今天</button>
+        <button id="modeAll" class="btn">刷全部</button>
+        <button id="modeWrong" class="btn">重刷错题</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="fld"><span>日期</span><select id="fltDate"></select></label>
+        <label class="fld"><span>章节</span><select id="fltChapter"></select></label>
+        <label class="fld"><span>题型</span><select id="fltType"><option value="">全部</option><option value="s">单选</option><option value="m">多选</option><option value="j">判断</option></select></label>
+        <button id="btnApply" class="btn">应用筛选</button>
+      </div>
+      <div id="quizStat" class="stat"></div>
+    </div>
+    <div class="card hide" id="qCard">
+      <div class="qmeta" id="qMeta"></div>
+      <div class="qtype" id="qType"></div>
+      <div class="qtext" id="qText"></div>
+      <div id="qOptions"></div>
+      <div id="btnSubmitWrap" class="hide" style="margin-top:8px"><button id="btnSubmitMulti" class="btn primary">提交答案</button></div>
+      <div id="qResult" class="result hide"></div>
+      <div id="qReasonWrap" class="reasonbox hide">
+        <label>我做错的知识点是什么？多个用逗号或分号分隔
+          <input id="qReason" type="text" placeholder="如 首过效应，竞争性拮抗">
+        </label>
+        <div style="margin-top:8px"><button id="btnSaveReason" class="btn">保存错因</button></div>
+      </div>
+      <div class="navq">
+        <button id="btnPrev" class="btn">← 上一题</button>
+        <button id="btnNext" class="btn">下一题 →</button>
+      </div>
+    </div>
+    <div class="card hide" id="qEmpty"><div class="empty">当前筛选下没有题目。<br>请在上方“追加今日题目”粘贴JSON并保存，或切换筛选条件。</div></div>
+  </section>
+
+  <section id="pane-wrong" class="hide">
+    <div class="card">
+      <h2>❌ 错题本 <span id="wrongCount" class="stat" style="margin:0"></span></h2>
+      <div class="row">
+        <button id="btnRebuildWrong" class="btn primary">重刷错题</button>
+        <button id="btnExpWrongJson" class="btn">导出错题JSON</button>
+        <button id="btnExpWrongCsv" class="btn">导出CSV</button>
+        <button id="btnExpWrongTxt" class="btn">导出TXT</button>
+      </div>
+    </div>
+    <div id="wrongList"></div>
+  </section>
+
+  <section id="pane-know" class="hide">
+    <div class="card">
+      <h2>📝 整理当天易错知识点</h2>
+      <div class="row">
+        <label class="fld"><span>日期</span><select id="knowDate"></select></label>
+        <button id="btnSelAll" class="btn">全选</button>
+        <button id="btnSelInv" class="btn">反选</button>
+        <button id="btnExpWord" class="btn primary">导出Word</button>
+      </div>
+      <div class="stat" id="knowStat"></div>
+    </div>
+    <div class="card"><div id="knowList" class="klist"></div></div>
+  </section>
+
+  <section id="pane-manage" class="hide">
+    <div class="card">
+      <h2>💾 全量备份 / 恢复（含做题记录，跨设备用这个）</h2>
+      <div class="row">
+        <button id="btnFullExport" class="btn primary">全量导出（题目+错题+错因+记录）</button>
+        <button id="btnFullMerge" class="btn">全量导入·合并</button>
+        <button id="btnFullReplace" class="btn">全量导入·覆盖</button>
+        <input id="fileFullImport" type="file" accept=".json,application/json" class="hide">
+      </div>
+      <div class="stat">电脑上点“全量导出”，把生成的JSON传到手机/iPad，打开网页后点“全量导入·合并”即可带走题目与全部做题记录。合并＝不删本机已有数据、同一题按时间取新；覆盖＝完全用备份替换本机题库/错题/错因/记录。</div>
+      <div class="stat" id="manageStat"></div>
+    </div>
+    <div class="card">
+      <h2>🗂 题库备份 / 恢复（仅题目）</h2>
+      <div class="row">
+        <button id="btnExpBank" class="btn">导出题库备份JSON</button>
+        <button id="btnImportBottom" class="btn">导入JSON文件</button>
+        <input id="fileImportBottom" type="file" accept=".json,application/json" class="hide">
+      </div>
+    </div>
+    <div class="card">
+      <h2>⚠️ 清空 / 重置</h2>
+      <div class="row">
+        <button id="btnClearBank" class="btn danger">清空题库</button>
+        <button id="btnClearWrong" class="btn danger">清空错题本</button>
+        <button id="btnResetAns" class="btn danger">重置答题进度</button>
+      </div>
+      <div class="stat">所有操作会先弹窗确认，清空 / 重置不可恢复，建议先“导出题库备份JSON”。</div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+
+/* ================= storage ================= */
+var K = { bank:'pharmq_bank_v1', wrong:'pharmq_wrong_v1', ans:'pharmq_ans_v1', reasons:'pharmq_reasons_v1', meta:'pharmq_meta_v1' };
+function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert('localStorage 保存失败：' + (e && e.message)); } }
+
+var bank = load(K.bank, []);
+var wrongBook = load(K.wrong, []);
+var ansMap = load(K.ans, {});
+var reasons = load(K.reasons, {});
+var meta = load(K.meta, { lastDate: '' });
+
+/* ================= utils ================= */
+function $(s){ return document.querySelector(s); }
+function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function yyyymmdd(d){ return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+function todayKey(){ return yyyymmdd(new Date()); }
+function keyToDisplay(key){
+  if(!key || String(key).length !== 8) return key || '';
+  return String(key).slice(4, 6) + '.' + String(key).slice(6, 8);
+}
+function toDateKey(raw){
+  var s = String(raw == null ? '' : raw).trim();
+  var digits = s.replace(/\D/g, '');
+  if(!digits) return '';
+  if(digits.length === 8) return digits;
+  if(digits.length <= 4){ digits = ('0000' + digits).slice(-4); return String(new Date().getFullYear()) + digits; }
+  if(digits.length === 6) return '20' + digits;
+  return '';
+}
+function normQ(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function letterList(a){
+  var arr = Array.isArray(a) ? a : [a], out = [];
+  arr.forEach(function(x){
+    var L = String(x == null ? '' : x).trim().toUpperCase().slice(0, 1);
+    if(/^[A-E]$/.test(L) && out.indexOf(L) < 0) out.push(L);
+  });
+  return out;
+}
+function ansKey(a){ return letterList(a).sort().join(''); }
+function isCorrect(q, my){ return ansKey(q.a) === ansKey(my); }
+function ansText(t, a){
+  var L = letterList(a);
+  if(!L.length) return '（未作答）';
+  if(t === 'j') return L.map(function(x){ return x === 'A' ? '正确' : '错误'; }).join('、');
+  return L.sort().join('、');
+}
+function typeName(t){ return t === 's' ? '单选题' : (t === 'm' ? '多选题' : '判断题'); }
+function typeShort(t){ return t === 's' ? '单选' : (t === 'm' ? '多选' : '判断'); }
+
+var toastTimer = null;
+function toast(msg){
+  var el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+}
+function setAppendMsg(text, ok){
+  var el = $('#appendMsg');
+  el.textContent = text || '';
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+function download(filename, content, mime){
+  var blob = new Blob([content], { type: mime || 'application/octet-stream' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} }, 600);
+}
+
+/* ================= 解析 + 入库 ================= */
+function parseJsonArray(text){
+  var s = String(text == null ? '' : text).trim();
+  s = s.replace(/^\s*```[A-Za-z]*\s*/, '').replace(/```\s*$/, '').trim();
+  var i = s.indexOf('['), j = s.lastIndexOf(']');
+  if(i < 0 || j < 0 || j < i) throw new Error('没有找到以 [ 开头、以 ] 结尾的JSON数组');
+  var arr;
+  try{ arr = JSON.parse(s.slice(i, j + 1)); }
+  catch(e){ throw new Error('JSON解析失败：' + (e && e.message)); }
+  if(!Array.isArray(arr)) throw new Error('解析结果不是数组');
+  return arr;
+}
+function normItem(x){
+  var t = String(x.t == null ? 's' : x.t).toLowerCase();
+  if(t !== 's' && t !== 'm' && t !== 'j') t = 's';
+  var o = [];
+  if(t === 'j'){ o = ['A. 正确', 'B. 错误']; }
+  else if(Array.isArray(x.o)){ o = x.o.map(function(s){ return String(s); }); }
+  var a = letterList(x.a);
+  var q = String(x.q == null ? '' : x.q).trim();
+  var an = x.an == null ? '' : String(x.an);
+  var k = [];
+  if(Array.isArray(x.k)) k = x.k.map(function(s){ return String(s).trim(); }).filter(Boolean);
+  else if(x.k != null) k = [String(x.k).trim()].filter(Boolean);
+  return { t: t, q: q, o: o, a: a, an: an, k: k };
+}
+function appendQuestions(dateRaw, chapterRaw, arr){
+  var dateKey = toDateKey(dateRaw);
+  if(!dateKey) throw new Error('日期无法识别，请输入如 12.23 或 2026-12-23');
+  var date = String(dateRaw == null ? '' : dateRaw).trim() || keyToDisplay(dateKey);
+  var chapter = String(chapterRaw == null ? '' : chapterRaw).trim() || '未分章';
+  var chapId = chapter.replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g, '').slice(0, 20) || 'ch';
+  var existQ = {}, existId = {};
+  bank.forEach(function(b){ existQ[normQ(b.q)] = 1; existId[b.id] = 1; });
+  var added = 0, skipped = 0, seq = 0;
+  arr.forEach(function(raw){
+    if(!raw || typeof raw !== 'object'){ skipped++; return; }
+    var it = normItem(raw);
+    if(!it.q){ skipped++; return; }
+    var qn = normQ(it.q);
+    if(existQ[qn]){ skipped++; return; }
+    var id;
+    do { seq++; id = dateKey + '-' + chapId + '-' + pad2(seq); } while(existId[id]);
+    existQ[qn] = 1; existId[id] = 1;
+    bank.push({ id: id, date: date, dateKey: dateKey, chapter: chapter, t: it.t, q: it.q, o: it.o, a: it.a, an: it.an, k: it.k });
+    added++;
+  });
+  if(dateKey > (meta.lastDate || '')) meta.lastDate = dateKey;
+  save(K.bank, bank); save(K.meta, meta);
+  return { added: added, skipped: skipped };
+}
+
+/* ================= 筛选 ================= */
+function datesInBank(){
+  var m = {};
+  bank.forEach(function(b){ m[b.dateKey] = 1; });
+  return Object.keys(m).filter(Boolean).sort();
+}
+function chaptersInBank(){
+  var m = {};
+  bank.forEach(function(b){ m[b.chapter] = 1; });
+  return Object.keys(m).filter(Boolean);
+}
+function refreshFilters(){
+  var selD = $('#fltDate'), curD = selD.value;
+  var ds = datesInBank();
+  selD.innerHTML = '<option value="">全部日期</option>' + ds.map(function(k){
+    return '<option value="' + esc(k) + '">' + esc(keyToDisplay(k)) + '</option>';
+  }).join('');
+  if(curD && ds.indexOf(curD) >= 0) selD.value = curD;
+
+  var selC = $('#fltChapter'), curC = selC.value;
+  var cs = chaptersInBank();
+  selC.innerHTML = '<option value="">全部章节</option>' + cs.map(function(c){
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('');
+  if(curC && cs.indexOf(curC) >= 0) selC.value = curC;
+}
+
+/* ================= 刷题 ================= */
+var quiz = { mode: 'today', list: [], idx: 0, todayNote: '' };
+var currentState = null;
+
+function resolveToday(){
+  var tk = todayKey();
+  var ds = datesInBank();
+  if(ds.indexOf(tk) >= 0) return { key: tk, note: '' };
+  if(ds.length){
+    var k = ds[ds.length - 1];
+    return { key: k, note: '题库中没有系统当天（' + keyToDisplay(tk) + '）的题目，已自动使用最新导入日期 ' + keyToDisplay(k) };
+  }
+  return { key: tk, note: '' };
+}
+function setModeUI(){
+  $('#modeToday').classList.toggle('on', quiz.mode === 'today');
+  $('#modeAll').classList.toggle('on', quiz.mode === 'all');
+  $('#modeWrong').classList.toggle('on', quiz.mode === 'wrong');
+}
+function buildAndRender(){
+  var base;
+  if(quiz.mode === 'wrong'){ base = wrongBook.filter(function(w){ return !w.fixed; }); }
+  else { base = bank; }
+  var d = $('#fltDate').value, c = $('#fltChapter').value, t = $('#fltType').value;
+  var list = base.filter(function(b){
+    if(d && b.dateKey !== d) return false;
+    if(c && b.chapter !== c) return false;
+    if(t && b.t !== t) return false;
+    return true;
+  });
+  quiz.list = list;
+  quiz.idx = 0;
+  renderQuiz();
+}
+function updateStatLine(){
+  var list = quiz.list;
+  var stat = $('#quizStat');
+  var note = quiz.todayNote ? '　⚠ ' + quiz.todayNote : '';
+  if(!list.length){ stat.innerHTML = '<b>当前题量：0</b>' + esc(note); return; }
+  var answered = 0, correct = 0;
+  list.forEach(function(b){
+    var r = ansMap[b.id];
+    if(r){ answered++; if(r.ok) correct++; }
+  });
+  var rate = answered ? Math.round(correct / answered * 100) : 0;
+  stat.innerHTML = '<b>当前题量：' + list.length + '</b>　已答：' + answered + '　正确率：' + rate + '%' + esc(note);
+}
+function renderQuiz(){
+  var list = quiz.list;
+  updateStatLine();
+  if(!list.length){
+    $('#qCard').classList.add('hide');
+    $('#qEmpty').classList.remove('hide');
+    return;
+  }
+  $('#qEmpty').classList.add('hide');
+  $('#qCard').classList.remove('hide');
+  renderQuestion();
+}
+function renderQuestion(){
+  var q = quiz.list[quiz.idx];
+  if(!q) return;
+  var prev = ansMap[q.id];
+  currentState = (quiz.mode !== 'wrong' && prev) ? { ok: prev.ok, myAns: prev.ans || [] } : null;
+  paintQuestion(q, currentState);
+}
+function paintQuestion(q, state){
+  $('#qMeta').textContent = '第 ' + (quiz.idx + 1) + ' / ' + quiz.list.length + ' 题 · ' + keyToDisplay(q.dateKey) + ' · ' + q.chapter;
+  $('#qType').textContent = typeName(q.t);
+  $('#qText').textContent = q.q;
+
+  var wrap = $('#qOptions');
+  wrap.innerHTML = '';
+  var opts = (q.t === 'j') ? ['A. 正确', 'B. 错误'] : (q.o || []);
+  var ansSet = letterList(q.a);
+  var chosen = state ? letterList(state.myAns) : [];
+
+  opts.forEach(function(opt, i){
+    var letter = 'ABCDE'.charAt(i);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt';
+    btn.textContent = opt;
+    if(state){
+      btn.classList.add('locked');
+      if(ansSet.indexOf(letter) >= 0) btn.classList.add('correct');
+      if(chosen.indexOf(letter) >= 0 && ansSet.indexOf(letter) < 0) btn.classList.add('wrong');
+    } else if(q.t === 'm'){
+      btn.addEventListener('click', function(){ btn.classList.toggle('sel'); });
+    } else {
+      btn.addEventListener('click', function(){ answerCurrent(q, [letter]); });
+    }
+    wrap.appendChild(btn);
+  });
+
+  if(!state && q.t === 'm'){ $('#btnSubmitWrap').classList.remove('hide'); }
+  else { $('#btnSubmitWrap').classList.add('hide'); }
+
+  renderResult(q, state);
+
+  $('#btnPrev').disabled = quiz.idx <= 0;
+  $('#btnNext').disabled = quiz.idx >= quiz.list.length - 1;
+}
+function renderResult(q, state){
+  var box = $('#qResult');
+  if(!state){ box.classList.add('hide'); box.innerHTML = ''; $('#qReasonWrap').classList.add('hide'); return; }
+  box.classList.remove('hide');
+  var html = '';
+  html += '<div class="res ' + (state.ok ? 'ok' : 'bad') + '">' + (state.ok ? '✅ 回答正确' : '❌ 回答错误') + '</div>';
+  html += '<div class="resline"><b>我的答案：</b>' + esc(ansText(q.t, state.myAns)) + '　<b>正确答案：</b>' + esc(ansText(q.t, q.a)) + '</div>';
+  html += '<div class="resline"><b>解析：</b>' + esc(q.an || '（无解析）') + '</div>';
+  html += '<div class="resline"><b>知识点：</b>' + esc((q.k || []).join('；') || '（未标注）') + '</div>';
+  if(!state.ok) html += '<div class="resline" style="color:#b91c1c">已自动加入错题本，可在“错题本”中重刷。</div>';
+  if(state.ok && quiz.mode === 'wrong'){
+    html += '<div style="margin-top:8px"><button id="btnFixed" class="btn good">✓ 标记已订正并移出错题本</button></div>';
+  }
+  box.innerHTML = html;
+  var btnF = document.getElementById('btnFixed');
+  if(btnF) btnF.addEventListener('click', function(){ markFixed(q.id); });
+
+  $('#qReasonWrap').classList.remove('hide');
+  var w = wrongBook.filter(function(x){ return x.id === q.id; })[0];
+  $('#qReason').value = reasons[q.id] || (w && w.reason) || '';
+}
+function answerCurrent(q, myAns){
+  var ok = isCorrect(q, myAns);
+  currentState = { ok: ok, myAns: myAns };
+  ansMap[q.id] = { ans: myAns, ok: ok, at: Date.now() };
+  save(K.ans, ansMap);
+  if(!ok) addToWrong(q, myAns);
+  paintQuestion(q, currentState);
+  updateStatLine();
+}
+function addToWrong(q, myAns){
+  var ex = null;
+  for(var i = 0; i < wrongBook.length; i++){ if(wrongBook[i].id === q.id){ ex = wrongBook[i]; break; } }
+  var o = (q.t === 'j') ? ['A. 正确', 'B. 错误'] : (q.o || []);
+  if(ex){
+    ex.myAns = myAns; ex.at = Date.now(); ex.count = (ex.count || 1) + 1; ex.fixed = false;
+    ex.a = q.a; ex.an = q.an || ''; ex.k = q.k || []; ex.q = q.q; ex.o = o;
+  } else {
+    wrongBook.push({ id: q.id, date: q.date, dateKey: q.dateKey, chapter: q.chapter, t: q.t, q: q.q, o: o, a: q.a, an: q.an || '', k: q.k || [], myAns: myAns, at: Date.now(), count: 1, fixed: false, reason: '' });
+  }
+  save(K.wrong, wrongBook);
+  renderWrongTab();
+}
+function markFixed(id){
+  var w = null;
+  for(var i = 0; i < wrongBook.length; i++){ if(wrongBook[i].id === id){ w = wrongBook[i]; break; } }
+  if(!w){ toast('错题本中已没有这道题'); return; }
+  w.fixed = true;
+  save(K.wrong, wrongBook);
+  toast('已标记订正并移出错题本（记录保留，可在错题本中恢复）');
+  renderWrongTab();
+  if(quiz.mode === 'wrong'){
+    quiz.list = quiz.list.filter(function(x){ return x.id !== id; });
+    if(quiz.idx >= quiz.list.length) quiz.idx = Math.max(0, quiz.list.length - 1);
+    renderQuiz();
+  }
+}
+
+/* ================= 错题本 ================= */
+function renderWrongTab(){
+  var fixed = wrongBook.filter(function(w){ return w.fixed; }).length;
+  $('#wrongCount').textContent = '共 ' + wrongBook.length + ' 题（未订正 ' + (wrongBook.length - fixed) + '）';
+  var el = $('#wrongList');
+  if(!wrongBook.length){
+    el.innerHTML = '<div class="card"><div class="empty">暂无错题。答题时答错会自动进入错题本。</div></div>';
+    return;
+  }
+  var list = wrongBook.slice().sort(function(a, b){ return String(b.dateKey || '').localeCompare(String(a.dateKey || '')); });
+  var html = '<div class="card">';
+  list.forEach(function(w){
+    html += '<div class="witem ' + (w.fixed ? 'fixed' : '') + '">';
+    html += '<div class="wmeta">' + esc(w.date || keyToDisplay(w.dateKey)) + ' · ' + esc(w.chapter || '') + ' · ' + typeShort(w.t) +
+            (w.fixed ? '<span class="badge ok">已订正</span>' : '') +
+            ((w.count || 1) > 1 ? '<span class="badge">错 ' + (w.count || 1) + ' 次</span>' : '') + '</div>';
+    html += '<div class="wq">' + esc(w.q) + '</div>';
+    html += '<div class="wline"><b>我的答案：</b>' + esc(ansText(w.t, w.myAns)) + '　<b>正确答案：</b>' + esc(ansText(w.t, w.a)) + '</div>';
+    html += '<div class="wline"><b>解析：</b>' + esc(w.an || '') + '</div>';
+    html += '<div class="wline"><b>知识点：</b>' + esc((w.k || []).join('；') || '（未标注）') + '</div>';
+    var rs = w.reason || reasons[w.id] || '';
+    html += '<div class="wline"><b>错因备注：</b>' + esc(rs || '（未填写）') + '</div>';
+    html += '<div class="wbtns">';
+    html += '<button class="btn" data-act="redo" data-id="' + esc(w.id) + '">重刷本题</button>';
+    html += '<button class="btn good" data-act="fix" data-id="' + esc(w.id) + '">' + (w.fixed ? '取消已订正' : '标记已订正') + '</button>';
+    html += '<button class="btn danger" data-act="del" data-id="' + esc(w.id) + '">移出错题本</button>';
+    html += '</div></div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+  $$('#wrongList .wbtns .btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-id');
+      var act = btn.getAttribute('data-act');
+      if(act === 'redo'){ redoWrong(id); }
+      else if(act === 'fix'){ toggleFixed(id); }
+      else if(act === 'del'){ delWrong(id); }
+    });
+  });
+}
+function toggleFixed(id){
+  var w = null;
+  for(var i = 0; i < wrongBook.length; i++){ if(wrongBook[i].id === id){ w = wrongBook[i]; break; } }
+  if(!w) return;
+  w.fixed = !w.fixed;
+  save(K.wrong, wrongBook);
+  renderWrongTab();
+  toast(w.fixed ? '已标记订正' : '已取消订正');
+}
+function delWrong(id){
+  if(!confirm('确定把这道题移出错题本吗？')) return;
+  wrongBook = wrongBook.filter(function(w){ return w.id !== id; });
+  save(K.wrong, wrongBook);
+  renderWrongTab();
+  toast('已移出错题本');
+}
+function redoWrong(id){
+  switchTab('quiz');
+  quiz.mode = 'wrong';
+  setModeUI();
+  $('#fltDate').value = ''; $('#fltChapter').value = ''; $('#fltType').value = '';
+  quiz.todayNote = '';
+  buildAndRender();
+  var idx = -1;
+  for(var i = 0; i < quiz.list.length; i++){ if(quiz.list[i].id === id){ idx = i; break; } }
+  if(idx >= 0){ quiz.idx = idx; renderQuestion(); }
+}
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  if(/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function exportWrongCsv(){
+  var head = ['日期', '章节', '题型', '题干', '我的答案', '正确答案', '解析', '知识点', '错因', '错误次数', '最近时间', '已订正'];
+  var rows = [head.map(csvCell).join(',')];
+  wrongBook.forEach(function(w){
+    rows.push([
+      w.date || keyToDisplay(w.dateKey), w.chapter || '', typeShort(w.t), w.q,
+      ansText(w.t, w.myAns), ansText(w.t, w.a), w.an || '', (w.k || []).join('；'),
+      w.reason || reasons[w.id] || '', w.count || 1,
+      new Date(w.at || Date.now()).toLocaleString(), w.fixed ? '是' : '否'
+    ].map(csvCell).join(','));
+  });
+  download('药理错题本_' + todayKey() + '.csv', '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function exportWrongTxt(){
+  var s = '药理学客观题错题本（导出时间 ' + new Date().toLocaleString() + '）\n\n';
+  wrongBook.forEach(function(w, i){
+    s += (i + 1) + '. [' + (w.date || '') + '　' + (w.chapter || '') + '　' + typeShort(w.t) + ']\n';
+    s += '题干：' + w.q + '\n';
+    s += '我的答案：' + ansText(w.t, w.myAns) + '　正确答案：' + ansText(w.t, w.a) + '\n';
+    s += '解析：' + (w.an || '') + '\n';
+    s += '知识点：' + (w.k || []).join('；') + '\n';
+    s += '错因：' + (w.reason || reasons[w.id] || '') + '\n\n';
+  });
+  download('药理错题本_' + todayKey() + '.txt', s, 'text/plain;charset=utf-8');
+}
+
+/* ================= 易错知识点 ================= */
+function splitReason(s){
+  return String(s == null ? '' : s).split(/[,，;；、\n\r]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+}
+function collectKnow(dateKey){
+  var src = wrongBook.filter(function(w){ return !dateKey || w.dateKey === dateKey; });
+  var map = {};
+  src.forEach(function(w){
+    var kps = [];
+    (w.k || []).forEach(function(x){ kps.push(x); });
+    splitReason(w.reason).forEach(function(x){ kps.push(x); });
+    var seen = {};
+    kps.forEach(function(kp){
+      kp = String(kp).trim();
+      if(!kp || seen[kp]) return;
+      seen[kp] = 1;
+      var key = (w.dateKey || '') + '||' + (w.chapter || '') + '||' + kp;
+      if(!map[key]) map[key] = { dateKey: w.dateKey, date: w.date || keyToDisplay(w.dateKey), chapter: w.chapter || '', kp: kp, wrongs: [] };
+      map[key].wrongs.push(w);
+    });
+  });
+  return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
+    return (String(a.dateKey) + String(a.chapter) + a.kp).localeCompare(String(b.dateKey) + String(b.chapter) + b.kp);
+  });
+}
+function renderKnow(){
+  var sel = $('#knowDate');
+  var cur = sel.value;
+  var m = {};
+  wrongBook.forEach(function(w){ m[w.dateKey] = 1; });
+  var ds = Object.keys(m).filter(Boolean).sort();
+  sel.innerHTML = '<option value="">全部日期</option>' + ds.map(function(k){
+    return '<option value="' + esc(k) + '">' + esc(keyToDisplay(k)) + '</option>';
+  }).join('');
+  var tk = todayKey();
+  if(cur && (cur === '' || ds.indexOf(cur) >= 0)) sel.value = cur;
+  else if(ds.indexOf(tk) >= 0) sel.value = tk;
+  else sel.value = ds.length ? ds[ds.length - 1] : '';
+
+  var dateKey = sel.value;
+  var items = collectKnow(dateKey);
+  var totalW = 0;
+  items.forEach(function(it){ totalW += it.wrongs.length; });
+  $('#knowStat').textContent = items.length
+    ? ('共 ' + items.length + ' 个知识点（来自 ' + (function(){ var s = {}; items.forEach(function(it){ it.wrongs.forEach(function(w){ s[w.id] = 1; }); }); return Object.keys(s).length; })() + ' 道错题）')
+    : '';
+
+  var box = $('#knowList');
+  if(!items.length){
+    box.innerHTML = '<div class="empty">该日期（或全部日期）还没有错题，暂无知识点可整理。<br>答错后会自动记录，也可以手动填写错因。</div>';
+    return;
+  }
+  var html = '', lastGroup = '';
+  items.forEach(function(it){
+    var g = it.dateKey + '||' + it.chapter;
+    if(g !== lastGroup){
+      html += '<div class="kgroup">' + esc(it.date || keyToDisplay(it.dateKey)) + '　' + esc(it.chapter || '未分章') + '</div>';
+      lastGroup = g;
+    }
+    html += '<label class="krow"><input type="checkbox" class="kpcb" data-key="' + esc(g + '||' + it.kp) + '" checked>' +
+            '<span>' + esc(it.kp) + '</span><span class="kc">' + it.wrongs.length + ' 题</span></label>';
+  });
+  box.innerHTML = html;
+}
+function exportWord(){
+  var boxes = $$('.kpcb');
+  var checked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.getAttribute('data-key'); });
+  if(!checked.length){ toast('请先勾选要导出的知识点'); return; }
+  var dateKey = $('#knowDate').value;
+  var items = collectKnow(dateKey).filter(function(it){
+    return checked.indexOf((it.dateKey || '') + '||' + (it.chapter || '') + '||' + it.kp) >= 0;
+  });
+  if(!items.length){ toast('没有可导出的内容'); return; }
+  var byDate = {};
+  items.forEach(function(it){
+    var dk = it.dateKey || '';
+    if(!byDate[dk]) byDate[dk] = {};
+    var ch = it.chapter || '未分章';
+    if(!byDate[dk][ch]) byDate[dk][ch] = [];
+    byDate[dk][ch].push(it);
+  });
+  var body = '';
+  Object.keys(byDate).sort().forEach(function(dk){
+    body += '<h1>' + esc(keyToDisplay(dk) || '全部日期') + '　客观题易错知识点整理</h1>';
+    Object.keys(byDate[dk]).sort().forEach(function(ch){
+      body += '<h2>' + esc(ch) + '</h2>';
+      byDate[dk][ch].forEach(function(it){
+        body += '<h3>【' + esc(it.kp) + '】</h3>';
+        it.wrongs.forEach(function(w){
+          body += '<p><b>题干：</b>' + esc(w.q) + '<br>' +
+                  '<b>我的答案：</b>' + esc(ansText(w.t, w.myAns)) + '　<b>正确答案：</b>' + esc(ansText(w.t, w.a)) + '<br>' +
+                  '<b>解析：</b>' + esc(w.an || '') + '<br>' +
+                  '<b>错因备注：</b>' + esc(w.reason || reasons[w.id] || '（未填写）') + '</p>';
+        });
+      });
+    });
+  });
+  var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+    '<head><meta charset="utf-8"><title>易错知识点整理</title>' +
+    '<style>body{font-family:"Microsoft YaHei",sans-serif;font-size:11pt;line-height:1.6}' +
+    'h1{font-size:15pt}h2{font-size:13pt}h3{font-size:12pt}p{margin:6px 0}</style></head><body>' + body + '</body></html>';
+  var fname = (dateKey ? keyToDisplay(dateKey) : '全部日期') + '客观题易错知识点整理.doc';
+  download(fname, '\ufeff' + doc, 'application/msword');
+}
+
+/* ================= 头部 / 管理 ================= */
+function updateHeaderInfo(){
+  var latest = datesInBank().length ? keyToDisplay(datesInBank()[datesInBank().length - 1]) : '—';
+  $('#bankInfo').textContent = '题库：' + bank.length + ' 题 · 错题本：' + wrongBook.length + ' 题 · 最新导入日期：' + latest;
+}
+function updateManageStat(){
+  $('#manageStat').textContent = '当前题库 ' + bank.length + ' 题，错题本 ' + wrongBook.length + ' 题，已作答记录 ' + Object.keys(ansMap).length + ' 条。';
+}
+
+/* ================= 标签页 ================= */
+function switchTab(name){
+  $$('.tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+  ['quiz', 'wrong', 'know', 'manage'].forEach(function(n){
+    var p = document.getElementById('pane-' + n);
+    if(p) p.classList.toggle('hide', n !== name);
+  });
+  if(name === 'wrong') renderWrongTab();
+  if(name === 'know') renderKnow();
+  if(name === 'manage') updateManageStat();
+}
+
+/* ================= 文件读取 ================= */
+function readFileText(file, cb){
+  var r = new FileReader();
+  r.onload = function(){ cb(String(r.result || '')); };
+  r.onerror = function(){ toast('读取文件失败'); };
+  r.readAsText(file, 'utf-8');
+}
+function importAny(arr, dateRaw, chapterRaw){
+  var isBackup = arr.length && arr.every(function(x){ return x && x.dateKey && x.chapter && x.t && x.q; });
+  if(isBackup){
+    var existQ = {}, existId = {};
+    bank.forEach(function(b){ existQ[normQ(b.q)] = 1; existId[b.id] = 1; });
+    var added = 0, skipped = 0;
+    arr.forEach(function(x){
+      var qn = normQ(x.q);
+      if(existQ[qn] || existId[x.id]){ skipped++; return; }
+      existQ[qn] = 1; existId[x.id] = 1;
+      var it = normItem(x);
+      bank.push({ id: x.id, date: x.date || keyToDisplay(x.dateKey), dateKey: x.dateKey, chapter: x.chapter, t: it.t, q: it.q, o: it.o, a: it.a, an: it.an, k: it.k });
+      added++;
+      if(x.dateKey > (meta.lastDate || '')) meta.lastDate = x.dateKey;
+    });
+    save(K.bank, bank); save(K.meta, meta);
+    return { added: added, skipped: skipped };
+  }
+  var d = String(dateRaw || '').trim() || keyToDisplay(todayKey());
+  var c = String(chapterRaw || '').trim() || '导入题目';
+  return appendQuestions(d, c, arr);
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents(){
+  /* tabs */
+  $$('.tab').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
+
+  /* append */
+  $('#btnAppend').addEventListener('click', function(){
+    var text = $('#inJson').value;
+    if(!String(text || '').trim()){ setAppendMsg('请先粘贴题目JSON', false); return; }
+    try{
+      var arr = parseJsonArray(text);
+      var r = appendQuestions($('#inDate').value, $('#inChapter').value, arr);
+      setAppendMsg('成功追加 ' + r.added + ' 题' + (r.skipped ? '，跳过重复/无效 ' + r.skipped + ' 题' : ''), true);
+      refreshFilters();
+      buildAndRender();
+      renderKnow();
+      updateHeaderInfo();
+      updateManageStat();
+      toast('已追加 ' + r.added + ' 题');
+    }catch(e){ setAppendMsg(e.message || String(e), false); }
+  });
+  $('#btnImportTop').addEventListener('click', function(){ $('#fileImportTop').click(); });
+  $('#fileImportTop').addEventListener('change', function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var input = this;
+    readFileText(f, function(text){
+      try{
+        var arr = parseJsonArray(text);
+        var r = importAny(arr, $('#inDate').value, $('#inChapter').value);
+        setAppendMsg('导入成功：新增 ' + r.added + ' 题' + (r.skipped ? '，跳过 ' + r.skipped + ' 题' : ''), true);
+        refreshFilters(); buildAndRender(); renderKnow(); updateHeaderInfo(); updateManageStat();
+        toast('导入完成');
+      }catch(e){ setAppendMsg(e.message || String(e), false); }
+      input.value = '';
+    });
+  });
+
+  /* mode buttons */
+  $('#modeToday').addEventListener('click', function(){
+    quiz.mode = 'today'; setModeUI();
+    var rt = resolveToday(); quiz.todayNote = rt.note;
+    var selD = $('#fltDate');
+    var has = false;
+    for(var i = 0; i < selD.options.length; i++){ if(selD.options[i].value === rt.key){ has = true; break; } }
+    selD.value = has ? rt.key : '';
+    $('#fltChapter').value = ''; $('#fltType').value = '';
+    buildAndRender();
+  });
+  $('#modeAll').addEventListener('click', function(){
+    quiz.mode = 'all'; setModeUI();
+    quiz.todayNote = '';
+    $('#fltDate').value = ''; $('#fltChapter').value = ''; $('#fltType').value = '';
+    buildAndRender();
+  });
+  $('#modeWrong').addEventListener('click', function(){
+    quiz.mode = 'wrong'; setModeUI();
+    quiz.todayNote = '';
+    $('#fltDate').value = ''; $('#fltChapter').value = ''; $('#fltType').value = '';
+    buildAndRender();
+  });
+  $('#btnApply').addEventListener('click', function(){ buildAndRender(); });
+
+  /* multi submit */
+  $('#btnSubmitMulti').addEventListener('click', function(){
+    var q = quiz.list[quiz.idx];
+    if(!q) return;
+    var btns = $$('#qOptions .opt');
+    var letters = [];
+    btns.forEach(function(b, i){ if(b.classList.contains('sel')) letters.push('ABCDE'.charAt(i)); });
+    if(!letters.length){ toast('请至少勾选一个选项'); return; }
+    answerCurrent(q, letters);
+  });
+
+  /* nav */
+  $('#btnPrev').addEventListener('click', function(){ if(quiz.idx > 0){ quiz.idx--; renderQuestion(); } });
+  $('#btnNext').addEventListener('click', function(){ if(quiz.idx < quiz.list.length - 1){ quiz.idx++; renderQuestion(); } });
+
+  /* save reason */
+  $('#btnSaveReason').addEventListener('click', function(){
+    var q = quiz.list[quiz.idx];
+    if(!q) return;
+    var val = $('#qReason').value.trim();
+    reasons[q.id] = val;
+    save(K.reasons, reasons);
+    for(var i = 0; i < wrongBook.length; i++){
+      if(wrongBook[i].id === q.id){ wrongBook[i].reason = val; break; }
+    }
+    save(K.wrong, wrongBook);
+    renderWrongTab();
+    renderKnow();
+    toast('错因已保存');
+  });
+
+  /* wrong book buttons */
+  $('#btnRebuildWrong').addEventListener('click', function(){ redoWrong(''); });
+  $('#btnExpWrongJson').addEventListener('click', function(){
+    download('药理错题本_' + todayKey() + '.json', JSON.stringify(wrongBook, null, 2), 'application/json');
+  });
+  $('#btnExpWrongCsv').addEventListener('click', exportWrongCsv);
+  $('#btnExpWrongTxt').addEventListener('click', exportWrongTxt);
+
+  /* know buttons */
+  $('#btnSelAll').addEventListener('click', function(){ $$('.kpcb').forEach(function(b){ b.checked = true; }); });
+  $('#btnSelInv').addEventListener('click', function(){ $$('.kpcb').forEach(function(b){ b.checked = !b.checked; }); });
+  $('#knowDate').addEventListener('change', renderKnow);
+  $('#btnExpWord').addEventListener('click', exportWord);
+
+  /* manage */
+  $('#btnExpBank').addEventListener('click', function(){
+    download('药理题库备份_' + todayKey() + '.json', JSON.stringify(bank, null, 2), 'application/json');
+  });
+  $('#btnImportBottom').addEventListener('click', function(){ $('#fileImportBottom').click(); });
+  $('#fileImportBottom').addEventListener('change', function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var input = this;
+    readFileText(f, function(text){
+      try{
+        var arr = parseJsonArray(text);
+        var r = importAny(arr, $('#inDate').value, $('#inChapter').value);
+        toast('导入完成：新增 ' + r.added + ' 题');
+        refreshFilters(); buildAndRender(); renderKnow(); updateHeaderInfo(); updateManageStat();
+      }catch(e){ alert('导入失败：' + (e.message || e)); }
+      input.value = '';
+    });
+  });
+  /* 全量备份 / 恢复（跨设备搬运题目+错题+错因+做题记录） */
+  var pendingImportMode = 'merge';
+  function collectFull(){
+    return { app:'pharm-quiz', v:1, exportedAt: new Date().toISOString(),
+             bank: bank, wrongBook: wrongBook, ansMap: ansMap, reasons: reasons, meta: meta };
+  }
+  function applyFull(data, mode){
+    if(!data || !Array.isArray(data.bank)) throw new Error('不是有效的全量备份文件（缺少 bank 数组）');
+    var b = data.bank || [], w = data.wrongBook || [], a = data.ansMap || {}, r = data.reasons || {}, m = data.meta || {};
+    if(mode === 'replace'){
+      bank = b; wrongBook = w; ansMap = a; reasons = r; meta = (m && m.lastDate) ? m : { lastDate: '' };
+    } else {
+      var existQ = {}, existId = {};
+      bank.forEach(function(x){ existQ[normQ(x.q)] = 1; existId[x.id] = 1; });
+      b.forEach(function(x){
+        if(!x || !x.id || !x.q) return;
+        var qn = normQ(x.q);
+        if(existId[x.id] || existQ[qn]) return;
+        existQ[qn] = 1; existId[x.id] = 1;
+        bank.push(x);
+      });
+      var wmap = {};
+      wrongBook.forEach(function(x){ wmap[x.id] = x; });
+      w.forEach(function(x){
+        if(!x || !x.id) return;
+        var cur = wmap[x.id];
+        if(!cur){ wrongBook.push(x); wmap[x.id] = x; return; }
+        if((x.at || 0) > (cur.at || 0)){ Object.assign(cur, x); }
+      });
+      Object.keys(a).forEach(function(id){
+        var cur = ansMap[id];
+        if(!cur || (a[id] && (a[id].at || 0) > (cur.at || 0))) ansMap[id] = a[id];
+      });
+      Object.keys(r).forEach(function(id){ if(r[id]) reasons[id] = r[id]; });
+      if((m.lastDate || '') > (meta.lastDate || '')) meta.lastDate = m.lastDate;
+    }
+    save(K.bank, bank); save(K.wrong, wrongBook); save(K.ans, ansMap); save(K.reasons, reasons); save(K.meta, meta);
+    refreshFilters(); buildAndRender(); renderWrongTab(); renderKnow(); updateHeaderInfo(); updateManageStat();
+  }
+  $('#btnFullExport').addEventListener('click', function(){
+    download('药理刷题全量备份_' + todayKey() + '.json', JSON.stringify(collectFull(), null, 2), 'application/json');
+    toast('全量备份已导出：' + bank.length + ' 题 / ' + wrongBook.length + ' 错题 / ' + Object.keys(ansMap).length + ' 条记录');
+  });
+  $('#btnFullMerge').addEventListener('click', function(){ pendingImportMode = 'merge'; $('#fileFullImport').click(); });
+  $('#btnFullReplace').addEventListener('click', function(){ pendingImportMode = 'replace'; $('#fileFullImport').click(); });
+  $('#fileFullImport').addEventListener('change', function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var input = this, mode = pendingImportMode;
+    readFileText(f, function(text){
+      try{
+        var obj = JSON.parse(String(text).replace(/^\s*```[A-Za-z]*\s*/, '').replace(/```\s*$/, '').trim());
+        if(obj && Array.isArray(obj.bank)){
+          applyFull(obj, mode);
+          toast(mode === 'replace' ? '已用备份覆盖本机数据' : '已合并备份到本机');
+        } else {
+          alert('这不是“全量备份”文件（没有 bank 数组）。若只是题目JSON，请用上面的“导入JSON文件”。');
+        }
+      }catch(e){ alert('导入失败：' + (e.message || e)); }
+      input.value = '';
+    });
+  });
+
+  $('#btnClearBank').addEventListener('click', function(){
+    if(!confirm('确定清空题库吗？此操作不可恢复（建议先导出题库备份JSON）。')) return;
+    bank = []; meta.lastDate = '';
+    save(K.bank, bank); save(K.meta, meta);
+    refreshFilters(); buildAndRender(); renderKnow(); updateHeaderInfo(); updateManageStat();
+    toast('题库已清空');
+  });
+  $('#btnClearWrong').addEventListener('click', function(){
+    if(!confirm('确定清空错题本吗？此操作不可恢复。')) return;
+    wrongBook = [];
+    save(K.wrong, wrongBook);
+    renderWrongTab(); renderKnow(); updateHeaderInfo(); updateManageStat();
+    toast('错题本已清空');
+  });
+  $('#btnResetAns').addEventListener('click', function(){
+    if(!confirm('确定重置答题进度吗？已答记录和正确率会被清空（题库和错题本不受影响）。')) return;
+    ansMap = {};
+    save(K.ans, ansMap);
+    buildAndRender(); updateStatLine(); updateManageStat();
+    toast('答题进度已重置');
+  });
+
+  /* reason input: 允许在输入框里按回车保存 */
+  $('#qReason').addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); $('#btnSaveReason').click(); }
+  });
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  refreshFilters();
+  bindEvents();
+
+  var rt = resolveToday();
+  quiz.mode = 'today';
+  quiz.todayNote = rt.note;
+  setModeUI();
+  var selD = $('#fltDate');
+  var has = false;
+  for(var i = 0; i < selD.options.length; i++){ if(selD.options[i].value === rt.key){ has = true; break; } }
+  selD.value = has ? rt.key : '';
+
+  buildAndRender();
+  renderWrongTab();
+  renderKnow();
+  updateHeaderInfo();
+  updateManageStat();
+
+  if(rt.note) toast(rt.note);
+}
+init();
+})();
+</script>
+</body>
+</html>
