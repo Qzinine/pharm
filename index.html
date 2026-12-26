@@ -707,13 +707,21 @@ function splitReason(s){
   return String(s == null ? '' : s).split(/[,，;；、\n\r]+/).map(function(x){ return x.trim(); }).filter(Boolean);
 }
 function collectKnow(dateKey){
-  var src = wrongBook.filter(function(w){ return !dateKey || w.dateKey === dateKey; });
   var map = {};
-  src.forEach(function(w){
-    var s = String(w.an == null ? '' : w.an).trim();
+  function add(dk, date, chapter, s){
+    s = String(s == null ? '' : s).trim();
     if(!s) return;
-    var key = (w.dateKey || '') + '||' + (w.chapter || '') + '||' + s;
-    if(!map[key]) map[key] = { dateKey: w.dateKey, date: w.date || keyToDisplay(w.dateKey), chapter: w.chapter || '', sent: s };
+    var key = (dk || '') + '||' + (chapter || '') + '||' + s;
+    if(!map[key]) map[key] = { dateKey: dk, date: date || keyToDisplay(dk), chapter: chapter || '', sent: s };
+  }
+  wrongBook.forEach(function(w){
+    if(dateKey && w.dateKey !== dateKey) return;
+    add(w.dateKey, w.date, w.chapter, w.an);
+  });
+  bank.forEach(function(q){
+    if(dateKey && q.dateKey !== dateKey) return;
+    if(!String(reasons[q.id] || '').trim()) return;
+    add(q.dateKey, q.date, q.chapter, q.an);
   });
   return Object.keys(map).map(function(k){ return map[k]; });
 }
@@ -722,6 +730,7 @@ function renderKnow(){
   var cur = sel.value;
   var m = {};
   wrongBook.forEach(function(w){ m[w.dateKey] = 1; });
+  bank.forEach(function(q){ if(String(reasons[q.id] || '').trim()) m[q.dateKey] = 1; });
   var ds = Object.keys(m).filter(Boolean).sort();
   sel.innerHTML = '<option value="">全部日期</option>' + ds.map(function(k){
     return '<option value="' + esc(k) + '">' + esc(keyToDisplay(k)) + '</option>';
@@ -734,13 +743,18 @@ function renderKnow(){
   var dateKey = sel.value;
   var items = collectKnow(dateKey);
   var wcnt = wrongBook.filter(function(w){ return !dateKey || w.dateKey === dateKey; }).length;
+  var wids = {};
+  wrongBook.forEach(function(w){ wids[w.id] = 1; });
+  var kcnt = bank.filter(function(q){
+    return (!dateKey || q.dateKey === dateKey) && String(reasons[q.id] || '').trim() && !wids[q.id];
+  }).length;
   $('#knowStat').textContent = items.length
-    ? ('共 ' + items.length + ' 条解析可勾选（来自 ' + wcnt + ' 道错题）')
+    ? ('共 ' + items.length + ' 条解析可勾选（错题 ' + wcnt + ' 道' + (kcnt ? ' ＋ 做对但已标错因 ' + kcnt + ' 道' : '') + '）')
     : '';
 
   var box = $('#knowList');
   if(!items.length){
-    box.innerHTML = '<div class="empty">该日期（或全部日期）还没有错题，暂无解析可整理。<br>答错后会自动记录。</div>';
+    box.innerHTML = '<div class="empty">该日期（或全部日期）还没有错题、也没有标记过错因的题，暂无解析可整理。<br>答错会自动记录；做对的题在解析下方写了错因并保存，也会出现在这里。</div>';
     return;
   }
   var html = '', lastGroup = '';
